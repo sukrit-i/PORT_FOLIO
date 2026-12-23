@@ -1,41 +1,12 @@
-# PORT_FOLIO
+# Frontend
 
-Personal portfolio website built with **React, TypeScript, and Vite**.
+Static React portfolio.
 
-## 🚀 Tech Stack
+```bash
+npm install
+npm run dev
+npx tsc --noEmit
+npm run build
+```
 
-- React
-- TypeScript
-- Vite
-- HTML5
-- CSS3
-- JavaScript
-- Git & GitHub
-
-## ✨ Features
-
-- Responsive portfolio design
-- About Me section
-- Skills and technologies
-- Experience
-- Selected projects
-- Engineering methodology
-- Contact section
-- Modern and responsive UI
-
-## 📂 Project Structure
-
-```text
-PORT_FOLIO/
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── sections/
-│   ├── App.tsx
-│   └── main.tsx
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-└── README.md
+Edit content in `src/data/portfolio.ts`. Update the LinkedIn URL through `LINKEDIN_PROFILE_URL`.

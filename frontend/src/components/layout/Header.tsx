@@ -1,72 +1,115 @@
-import React, { useState } from 'react';
-import { SunIcon } from '../common/SunIcon';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import { portfolio } from "../../data/portfolio";
+import { ThemeToggle } from "./ThemeToggle";
 
-export const Header: React.FC = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const navItems = [
+  { href: "/#work", label: "Work" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#skills", label: "Skills" },
+];
 
-  const scrollToSection = (id: string) => {
-    setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+
+  const closeMenu = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-[#F6F4EE]/90 backdrop-blur-md border-b border-[#231F20]/10 transition-all duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
-        {/* Left Sub-brand */}
+    <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8">
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="font-mono text-xs tracking-[0.18em] text-[var(--fg)] uppercase"
+        >
+          SSP
+        </Link>
+
+        <nav className="hidden items-center gap-7 md:flex">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.href}
+              to={item.href}
+              className="font-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase transition-colors hover:text-[var(--fg)]"
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
         <div className="flex items-center gap-2">
-          <span className="font-sans text-xs sm:text-sm font-black tracking-wider text-[#231F20] uppercase">
-            SUKRITI SONAM <span className="font-serif italic text-xs font-normal text-[#4B7897]">& Software Engineer</span>
-          </span>
-        </div>
-
-        {/* Middle Sun Graphic */}
-        <div className="hidden md:flex items-center justify-center">
-          <SunIcon size={22} className="text-[#F0BE3C] hover:rotate-90 transition-transform duration-700 cursor-pointer" />
-        </div>
-
-        {/* Right CTA / Tagline */}
-        <div className="hidden md:flex items-center gap-6">
-          <nav className="flex items-center gap-5 text-xs font-semibold uppercase tracking-wider text-[#231F20]/80">
-            <button onClick={() => scrollToSection('works')} className="hover:text-[#4B7897] transition-colors">Works</button>
-            <button onClick={() => scrollToSection('experience')} className="hover:text-[#4B7897] transition-colors">Experience</button>
-            <button onClick={() => scrollToSection('tools')} className="hover:text-[#4B7897] transition-colors">Skills</button>
-            <button onClick={() => scrollToSection('process')} className="hover:text-[#4B7897] transition-colors">Process</button>
-            <button onClick={() => scrollToSection('reviews')} className="hover:text-[#4B7897] transition-colors">Reviews</button>
-          </nav>
-
-          <button
-            onClick={() => scrollToSection('contact')}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#231F20] text-[#FAF8F5] text-xs font-bold uppercase tracking-wider rounded-full hover:bg-[#F0BE3C] hover:text-[#231F20] transition-all duration-300 shadow-sm"
+          <a
+            href={portfolio.profile.github}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden font-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase transition-colors hover:text-[var(--fg)] sm:inline"
           >
-            Let's Connect <ArrowUpRight size={14} />
+            GitHub
+          </a>
+          <a
+            href={portfolio.profile.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden font-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase transition-colors hover:text-[var(--fg)] sm:inline"
+          >
+            LinkedIn
+          </a>
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border)] text-[var(--muted)] md:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
-
-        {/* Mobile menu trigger */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-[#231F20] hover:text-[#4B7897] focus:outline-none"
-          aria-label="Toggle Navigation Menu"
-        >
-          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#FAF8F5] border-b border-[#231F20]/10 px-6 py-5 flex flex-col gap-4 shadow-lg animate-fadeIn">
-          <button onClick={() => scrollToSection('works')} className="text-left font-sans text-sm font-bold uppercase tracking-wider text-[#231F20] py-1 border-b border-[#231F20]/05">Works</button>
-          <button onClick={() => scrollToSection('experience')} className="text-left font-sans text-sm font-bold uppercase tracking-wider text-[#231F20] py-1 border-b border-[#231F20]/05">Experience & Education</button>
-          <button onClick={() => scrollToSection('tools')} className="text-left font-sans text-sm font-bold uppercase tracking-wider text-[#231F20] py-1 border-b border-[#231F20]/05">Skills & Tools</button>
-          <button onClick={() => scrollToSection('process')} className="text-left font-sans text-sm font-bold uppercase tracking-wider text-[#231F20] py-1 border-b border-[#231F20]/05">Engineering Process</button>
-          <button onClick={() => scrollToSection('reviews')} className="text-left font-sans text-sm font-bold uppercase tracking-wider text-[#231F20] py-1 border-b border-[#231F20]/05">Mentors & Feedback</button>
-          <button onClick={() => scrollToSection('contact')} className="text-left font-sans text-sm font-bold uppercase tracking-wider text-[#4B7897] py-1">Contact Me →</button>
+      {open ? (
+        <div className="border-t border-[var(--border)] bg-[var(--bg)] px-5 py-4 md:hidden">
+          <div className="flex flex-col gap-3">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                onClick={closeMenu}
+                className="font-mono text-xs tracking-[0.16em] text-[var(--muted)] uppercase"
+              >
+                {item.label}
+              </Link>
+            ))}
+            {location.pathname !== "/" ? (
+              <Link
+                to="/"
+                onClick={closeMenu}
+                className="font-mono text-xs tracking-[0.16em] text-[var(--muted)] uppercase"
+              >
+                Home
+              </Link>
+            ) : null}
+            <a
+              href={portfolio.profile.github}
+              target="_blank"
+              rel="noreferrer"
+              className="font-mono text-xs tracking-[0.16em] text-[var(--muted)] uppercase"
+            >
+              GitHub
+            </a>
+            <a
+              href={portfolio.profile.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="font-mono text-xs tracking-[0.16em] text-[var(--muted)] uppercase"
+            >
+              LinkedIn
+            </a>
+          </div>
         </div>
-      )}
+      ) : null}
     </header>
   );
-};
+}
