@@ -23,14 +23,43 @@ export interface Profile {
   };
 }
 
+export type ArchitectureDiagramId =
+  | "webhook-delivery-engine"
+  | "ecommerce-data-pipeline"
+  | "indiecare-platform";
+
+export interface EngineeringDecision {
+  title: string;
+  detail: string;
+}
+
+export interface ReferenceTable {
+  title: string;
+  caption: string;
+  columns: string[];
+  rows: string[][];
+}
+
+export interface ScopeCallout {
+  title: string;
+  team: string;
+  mine: string[];
+}
+
 export interface CaseStudy {
   slug: string;
   title: string;
   category: string;
+  tagline: string;
   repoUrl: string;
   contribution?: string;
   stack: string[];
   overview: string;
+  problem: string[];
+  scopeCallout?: ScopeCallout;
+  diagramId: ArchitectureDiagramId;
+  decisions: EngineeringDecision[];
+  reference: ReferenceTable;
   cardSummary: string;
   cardHighlights: string[];
   highlights: string[];
@@ -95,6 +124,8 @@ export const portfolio: PortfolioData = {
       slug: "webhook-delivery-engine",
       title: "Fault-Tolerant Webhook Delivery & Event Engine",
       category: "Backend Systems",
+      tagline:
+        "Accept events asynchronously, enforce idempotency in PostgreSQL, sign payloads, and retry failed deliveries into a replayable dead-letter queue.",
       repoUrl: "https://github.com/sukrit-i/webhook-delivery-engine",
       stack: [
         "Node.js",
@@ -109,6 +140,83 @@ export const portfolio: PortfolioData = {
       ],
       overview:
         "A Node.js and TypeScript webhook delivery engine that accepts events asynchronously, enforces idempotency in PostgreSQL, signs payloads, and retries failed deliveries into a replayable dead-letter queue.",
+      problem: [
+        "Webhook producers need a fast, reliable ingest path. If the API waits on the subscriber, producer latency tracks subscriber response time, timeouts, and outages.",
+        "The engine accepts POST /events, persists the event in PostgreSQL, enqueues a webhook-deliveries job on BullMQ/Redis, and returns 202 Accepted without waiting for delivery.",
+        "Scope covers idempotent ingest, HMAC-SHA256 signing, bounded delivery timeouts, exponential backoff, delivery-attempt recording, and a replayable FAILED_DLQ path.",
+      ],
+      diagramId: "webhook-delivery-engine",
+      decisions: [
+        {
+          title: "Async decoupling (202 Accepted)",
+          detail:
+            "POST /events persists the event and enqueues delivery, then returns 202 without waiting for the subscriber. Ingestion latency stays independent of subscriber response time.",
+        },
+        {
+          title: "DB-enforced idempotency",
+          detail:
+            "events.idempotency_key is UNIQUE. A repeated key raises PostgreSQL unique violation 23505; the API returns the existing event with 200 and { deduplicated: true } and does not enqueue a second job.",
+        },
+        {
+          title: "HMAC-SHA256 payload signing",
+          detail:
+            "The worker signs the exact JSON body with the endpoint secret and sends X-Webhook-Signature: sha256=<hex>, along with X-Webhook-Event-Id and X-Webhook-Event-Type.",
+        },
+        {
+          title: "Bounded timeouts and exponential backoff",
+          detail:
+            "Each delivery uses AbortSignal.timeout(DELIVERY_TIMEOUT_MS), default 5000. Non-2xx responses, timeouts, and network errors throw so BullMQ retries with exponential backoff (2s → 4s → 8s after the first three failures when four attempts are configured).",
+        },
+        {
+          title: "DLQ replayability",
+          detail:
+            "After the configured attempts are exhausted, the worker sets events.status = 'FAILED_DLQ'. GET /dlq lists those events, and POST /dlq/:id/replay resets the event to PENDING and enqueues it again.",
+        },
+      ],
+      reference: {
+        title: "API reference",
+        caption:
+          "Endpoints documented in the webhook-delivery-engine README. GET /endpoints is also implemented and returns the list without secrets.",
+        columns: ["Method", "Path", "Success", "Other statuses"],
+        rows: [
+          [
+            "GET",
+            "/health",
+            "200 when Postgres and Redis respond",
+            "503 if either check fails",
+          ],
+          [
+            "POST",
+            "/endpoints",
+            "201 with the created endpoint, including secret",
+            "400 invalid JSON or body",
+          ],
+          [
+            "POST",
+            "/events",
+            "202 { deduplicated: false, event }",
+            "200 { deduplicated: true, event } on duplicate key; 400 missing Idempotency-Key or invalid body; 404 inactive or unknown endpoint",
+          ],
+          [
+            "GET",
+            "/events/:id",
+            "200 { event, delivery_attempts }",
+            "400 invalid UUID; 404 unknown event",
+          ],
+          [
+            "GET",
+            "/dlq",
+            "200 events with status = FAILED_DLQ",
+            "—",
+          ],
+          [
+            "POST",
+            "/dlq/:id/replay",
+            "202 event reset to PENDING and re-enqueued",
+            "400 invalid UUID; 404 unknown event; 409 event is not in the DLQ",
+          ],
+        ],
+      },
       cardSummary:
         "A Node.js and TypeScript webhook delivery engine that accepts events asynchronously and enforces idempotency in PostgreSQL. Failed deliveries retry with exponential backoff into a replayable dead-letter queue, with HMAC-SHA256 payload signing.",
       cardHighlights: [
@@ -132,10 +240,64 @@ export const portfolio: PortfolioData = {
       slug: "ecommerce-data-pipeline",
       title: "E-Commerce Analytics Data Engineering Pipeline",
       category: "Data Engineering",
+      tagline:
+        "Load Olist CSVs through a modular Python ETL pipeline into SQL Server EcommerceDW, then model a star schema for analytics.",
       repoUrl: "https://github.com/sukrit-i/Data-Pipeline",
       stack: ["Python", "Pandas", "SQL Server (EcommerceDW)", "T-SQL", "Power BI"],
       overview:
         "A modular Python ETL pipeline that stages e-commerce sales into SQL Server EcommerceDW, loads a star schema idempotently, and supports verified repeat-customer analysis.",
+      problem: [
+        "Olist order, item, customer, product, and payment CSVs need a repeatable path into a warehouse that can answer monthly revenue, category, delivery-delay, payment, and repeat-customer questions.",
+        "main.py runs extract, transform, validate, and staging load. sql/01_star_schema.sql builds the dw star schema from the staging tables. sql/02_analytics.sql queries that schema. Power BI is the reporting layer.",
+        "Scope covers staging-to-warehouse separation, customer identity across orders, idempotent warehouse loads, and verified data-quality checks on the processed CSVs and SQL Server tables.",
+      ],
+      diagramId: "ecommerce-data-pipeline",
+      decisions: [
+        {
+          title: "Staging-to-warehouse separation",
+          detail:
+            "Python writes cleaned files into staging.ecommerce_sales and staging.payment_summary. The star schema is built afterward in SQL Server from those staging tables, so warehouse modeling stays independent of the CSV load.",
+        },
+        {
+          title: "dim_customers keyed on customer_unique_id",
+          detail:
+            "In this extract, customer_id is unique per order. customer_unique_id identifies the same customer across orders, which is the key used for the repeat-customer query. Dimension attributes are taken from the latest order for that customer_unique_id.",
+        },
+        {
+          title: "Idempotent warehouse loads",
+          detail:
+            "Dimension tables are populated with MERGE. dw.fact_order_items inserts only rows whose order_item_bk is not already present (INSERT ... WHERE NOT EXISTS). Re-running sql/01_star_schema.sql does not duplicate fact rows and keeps 113,425 rows.",
+        },
+        {
+          title: "Environment-based database configuration",
+          detail:
+            "Copy .env.example to .env and set DB_SERVER, DB_NAME, DB_DRIVER, DB_USER, and DB_PASSWORD. src/load_sql.py reads those values with python-dotenv. Empty DB_USER and DB_PASSWORD use Windows Authentication (Trusted_Connection=yes).",
+        },
+      ],
+      reference: {
+        title: "Verified output & data quality",
+        caption:
+          "Figures checked against the processed CSVs, src/validate.py, and a SQL Server load of the staging and warehouse tables.",
+        columns: ["Object", "Verified result"],
+        rows: [
+          [
+            "staging.ecommerce_sales",
+            "113,425 order-item rows × 29 columns, including 775 orders with no items. 0 null order_id / customer_id values. 0 duplicate rows.",
+          ],
+          [
+            "staging.payment_summary",
+            "99,440 order-level rows × 3 columns (order_id, total_payment_value, payment_installments). 0 null order_id values. 0 duplicate rows.",
+          ],
+          [
+            "dw.fact_order_items",
+            "Re-running sql/01_star_schema.sql keeps 113,425 rows. Grain is one row per staging.ecommerce_sales record, joined to dw.dim_customers, dw.dim_products, dw.dim_date, and dw.dim_payments.",
+          ],
+          [
+            "Repeat customer rate",
+            "sql/02_analytics.sql reports 3.12% (2,997 of 96,096 unique customers).",
+          ],
+        ],
+      },
       cardSummary:
         "A modular Python ETL pipeline that stages e-commerce sales into SQL Server EcommerceDW and loads a star schema idempotently. Re-runs keep 113,425 warehouse rows, with a verified 3.12% repeat customer rate.",
       cardHighlights: [
@@ -156,11 +318,88 @@ export const portfolio: PortfolioData = {
       slug: "indiecare-platform",
       title: "IndieCare Platform (Avexora AI)",
       category: "Team product contribution",
+      tagline:
+        "Team product contribution on the IndieCare website: homepage, navigation, and core pages, plus Cloudflare go-live coordination and end-to-end testing support.",
       repoUrl: "https://github.com/sukrit-i/indiecare-website",
       contribution: "Team product contribution",
-      stack: ["Web Frontend", "Cloudflare Workers", "Cloudflare D1/KV"],
+      stack: ["Web Frontend", "Cloudflare Workers", "Cloudflare D1 / R2"],
       overview:
         "Team product contribution on the IndieCare website: homepage, navigation, and core website pages on feature/v2-fullstack-platform, plus Cloudflare go-live coordination and end-to-end testing support.",
+      problem: [
+        "IndieCare is a team product: a public website, a Cloudflare Workers API, and an internal CMS admin portal. The engineering problem is shipping a usable public site and coordinating go-live while keeping personal contribution scoped.",
+        "On feature/v2-fullstack-platform the repository is organized as frontend (Next.js App Router), backend (Cloudflare Workers + Hono + D1 + R2), and admin (Next.js CMS). The public frontend hydrates published CMS page data from the Workers API.",
+        "Personal scope is limited to homepage, navigation, and core website pages on that branch, plus Cloudflare go-live coordination and end-to-end testing support.",
+      ],
+      scopeCallout: {
+        title: "Team Product / My Scope",
+        team: "IndieCare is a team product. The platform includes the public website, Cloudflare Workers API, D1 and R2 storage, and the CMS admin workflow. Those platform pieces are team scope.",
+        mine: [
+          "Homepage, navigation, and core website pages on feature/v2-fullstack-platform",
+          "Cloudflare go-live coordination",
+          "End-to-end testing support",
+        ],
+      },
+      diagramId: "indiecare-platform",
+      decisions: [
+        {
+          title: "Keep contribution scoped to the public website",
+          detail:
+            "Work on feature/v2-fullstack-platform covered homepage, navigation, and core website pages. Backend APIs, CMS admin, and storage bindings remain team / platform scope.",
+        },
+        {
+          title: "Coordinate Cloudflare go-live",
+          detail:
+            "Scope included Cloudflare go-live coordination for the IndieCare site. Workers, D1, and R2 implementation remain team / platform scope.",
+        },
+        {
+          title: "Support end-to-end testing",
+          detail:
+            "End-to-end testing support was part of the contribution, used to check the public pages after implementation and go-live coordination.",
+        },
+      ],
+      reference: {
+        title: "Contributions vs. team scope",
+        caption:
+          "Personal contribution is limited to the items in My scope. Platform architecture on feature/v2-fullstack-platform is listed as team scope.",
+        columns: ["Area", "Scope", "Notes"],
+        rows: [
+          [
+            "Homepage, navigation, and core website pages",
+            "My scope",
+            "Implemented on feature/v2-fullstack-platform.",
+          ],
+          [
+            "Cloudflare go-live coordination",
+            "My scope",
+            "Go-live coordination for the IndieCare site.",
+          ],
+          [
+            "End-to-end testing support",
+            "My scope",
+            "Testing support across the public website contribution.",
+          ],
+          [
+            "Public web frontend (Next.js App Router)",
+            "Team / platform",
+            "Repository frontend pillar; personal work is the homepage, navigation, and core pages.",
+          ],
+          [
+            "Cloudflare Workers API (Hono)",
+            "Team / platform",
+            "backend/ serves auth, inquiry, CMS page, and admin APIs.",
+          ],
+          [
+            "Cloudflare D1 and R2",
+            "Team / platform",
+            "wrangler.toml binds D1 database DB and R2 bucket BUCKET.",
+          ],
+          [
+            "CMS Admin workflow",
+            "Team / platform",
+            "admin/ is the Next.js CMS portal that edits and publishes page content through the Workers API.",
+          ],
+        ],
+      },
       cardSummary:
         "Team product contribution on the IndieCare website: homepage, navigation, and core website pages on feature/v2-fullstack-platform. Scope also included Cloudflare go-live coordination and end-to-end testing support.",
       cardHighlights: [

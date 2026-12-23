@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { Layout } from "./components/layout/Layout";
-import { CaseStudyPage } from "./pages/CaseStudyPage";
+import { ProjectDetail } from "./pages/ProjectDetail";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
@@ -15,7 +15,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
-          <Route path="projects/:slug" element={<CaseStudyPage />} />
+          <Route path="projects/:slug" element={<ProjectDetail />} />
           <Route path="work/:slug" element={<LegacyWorkRedirect />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
