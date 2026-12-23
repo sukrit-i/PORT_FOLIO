@@ -16,7 +16,7 @@ export function NotFoundPage() {
         to="/"
         className="mt-8 inline-flex rounded-md border border-[var(--border)] px-4 py-2 text-sm transition-colors hover:bg-[var(--hover)]"
       >
-        Return home
+        Back to home
       </Link>
     </div>
   );
