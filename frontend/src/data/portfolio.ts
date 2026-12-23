@@ -1,209 +1,293 @@
-import type { PortfolioData } from '../types';
+export const LINKEDIN_PROFILE_URL =
+  "https://www.linkedin.com/in/sukriti-sonam-pattnaik";
 
-export const portfolioData: PortfolioData = {
-  personalInfo: {
-    name: "SUKRITI SONAM PATTNAIK",
-    roleTag: "SOFTWARE ENGINEER & CLOUD / AI DEVELOPER",
-    headline: "ENGINEERING SECURE CLOUD IDENTITY, SCALABLE FULL-STACK APPS, AND INTELLIGENT AI SYSTEMS.",
-    bio: "Computer Science Engineer with hands-on industry experience in enterprise cloud identity (OAuth 2.0, SAML, Azure), full-stack web development (React.js, Spring Boot, Express, MongoDB), and conversational AI/NLP solutions. Dedicated to building robust, high-performance distributed applications.",
-    location: "PUNJAB / CHENNAI, INDIA",
-    availability: "OPEN FOR ENGINEERING ROLES",
-    profileImage: "/profile.jpg",
-    tagline: "BUILDING SECURE, RESILIENT & INTELLIGENT SYSTEMS",
-    resumeUrl: "/resume.pdf"
+export const GITHUB_PROFILE_URL = "https://github.com/sukrit-i";
+
+export const CONTACT_EMAIL = "sukritisonampattnaik@gmail.com";
+
+export interface Profile {
+  name: string;
+  brand: string;
+  headline: string;
+  roleTag: string;
+  intro: string;
+  summary: string;
+  about: [string, string];
+  email: string;
+  github: string;
+  linkedin: string;
+  education: {
+    degree: string;
+    institution: string;
+    period: string;
+  };
+}
+
+export interface CaseStudy {
+  slug: string;
+  title: string;
+  category: string;
+  repoUrl: string;
+  contribution?: string;
+  stack: string[];
+  overview: string;
+  cardSummary: string;
+  cardHighlights: string[];
+  highlights: string[];
+}
+
+export interface ExperienceTrack {
+  title: string;
+  kind: "production" | "enterprise" | "labs" | "internship";
+  points: string[];
+}
+
+export interface ExperienceItem {
+  id: string;
+  organization: string;
+  role: string;
+  period?: string;
+  kind: "production" | "enterprise" | "labs" | "internship";
+  summary: string;
+  points?: string[];
+  tracks?: ExperienceTrack[];
+}
+
+export interface SkillGroup {
+  id: string;
+  title: string;
+  items: string[];
+}
+
+export interface PortfolioData {
+  profile: Profile;
+  caseStudies: CaseStudy[];
+  experience: ExperienceItem[];
+  skills: SkillGroup[];
+}
+
+export const portfolio: PortfolioData = {
+  profile: {
+    name: "Sukriti Sonam Pattnaik",
+    brand: "sukriti.dev",
+    headline:
+      "Software Engineer — Backend Systems, Data Engineering & Applied AI",
+    roleTag: "Software Engineer",
+    intro:
+      "Computer Science graduate (B.Tech, Lovely Professional University, 2022–2026) building reliable backend services, structured data pipelines, and web applications. Experienced across Node.js/TypeScript APIs, SQL data warehousing, cloud identity fundamentals (Azure / Entra ID), and production product delivery.",
+    summary:
+      "Computer Science graduate (B.Tech, Lovely Professional University, 2022–2026) building reliable backend services, structured data pipelines, and web applications. Experienced across Node.js/TypeScript APIs, SQL data warehousing, cloud identity fundamentals (Azure / Entra ID), and production product delivery.",
+    about: [
+      "Computer Science graduate (B.Tech, Lovely Professional University, 2022–2026) building reliable backend services, structured data pipelines, and web applications.",
+      "Experienced across Node.js/TypeScript APIs, SQL data warehousing, cloud identity fundamentals (Azure / Entra ID), and production product delivery.",
+    ],
+    email: CONTACT_EMAIL,
+    github: GITHUB_PROFILE_URL,
+    linkedin: LINKEDIN_PROFILE_URL,
+    education: {
+      degree: "B.Tech, Computer Science",
+      institution: "Lovely Professional University",
+      period: "2022–2026",
+    },
   },
-  stats: [
-    { value: "2+", label: "INDUSTRY INTERNSHIPS" },
-    { value: "10+", label: "PROJECTS & MODULES BUILT" },
-    { value: "40%", label: "BACKEND EFFICIENCY BOOST" },
-    { value: "2+", label: "TECH COMMUNITIES (GDSC & AI)" }
-  ],
-  categories: ["FULL STACK", "CLOUD & IAM", "AI & ML"],
-  projects: [
+  caseStudies: [
     {
-      id: "01",
-      title: "MERN AUTHENTICATION SYSTEM",
-      category: "Full-Stack Development",
-      description: "Full-stack authentication platform featuring secure JWT-based login, registration, protected routes, and automated 6-digit OTP email verification with password reset workflows.",
-      image: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?q=80&w=800&auto=format&fit=crop",
-      tags: ["React.js", "Express.js", "MongoDB", "JWT", "Tailwind CSS", "Nodemailer"],
-      featured: true,
-      githubUrl: "https://github.com/sukrit-i",
-      liveUrl: "https://github.com/sukrit-i"
+      slug: "webhook-delivery-engine",
+      title: "Fault-Tolerant Webhook Delivery & Event Engine",
+      category: "Backend Systems",
+      repoUrl: "https://github.com/sukrit-i/webhook-delivery-engine",
+      stack: [
+        "Node.js",
+        "TypeScript",
+        "Express",
+        "BullMQ",
+        "Redis",
+        "PostgreSQL",
+        "Zod",
+        "Vitest",
+        "Docker Compose",
+      ],
+      overview:
+        "A Node.js and TypeScript webhook delivery engine that accepts events asynchronously, enforces idempotency in PostgreSQL, signs payloads, and retries failed deliveries into a replayable dead-letter queue.",
+      cardSummary:
+        "A Node.js and TypeScript webhook delivery engine that accepts events asynchronously and enforces idempotency in PostgreSQL. Failed deliveries retry with exponential backoff into a replayable dead-letter queue, with HMAC-SHA256 payload signing.",
+      cardHighlights: [
+        "202 Accepted async decoupling",
+        "DB-enforced idempotency (23505 unique violation → 200 { deduplicated: true })",
+        "HMAC-SHA256 payload signing (X-Webhook-Signature)",
+        "Replayable FAILED_DLQ (GET /dlq, POST /dlq/:id/replay)",
+      ],
+      highlights: [
+        "202 Accepted async decoupling",
+        "DB-enforced idempotency (23505 unique violation → 200 { deduplicated: true })",
+        "HMAC-SHA256 payload signing (X-Webhook-Signature)",
+        "AbortSignal.timeout(5000)",
+        "Exponential backoff (2s → 4s → 8s, 4 attempts)",
+        "Replayable FAILED_DLQ (GET /dlq, POST /dlq/:id/replay)",
+        "6 Vitest unit tests",
+        "5-scenario demo script (npm run demo)",
+      ],
     },
     {
-      id: "02",
-      title: "AI EMAIL WRITING ASSISTANT",
-      category: "AI & Full-Stack",
-      description: "Intelligent web app generating high-quality personalized email drafts from short user prompts with professional tone customization, reducing email drafting time by 60%.",
-      image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800&auto=format&fit=crop",
-      tags: ["React.js", "Spring Boot", "Java", "OpenAI API", "REST APIs", "Nodemailer"],
-      featured: true,
-      githubUrl: "https://github.com/sukrit-i",
-      liveUrl: "https://github.com/sukrit-i"
+      slug: "ecommerce-data-pipeline",
+      title: "E-Commerce Analytics Data Engineering Pipeline",
+      category: "Data Engineering",
+      repoUrl: "https://github.com/sukrit-i/Data-Pipeline",
+      stack: ["Python", "Pandas", "SQL Server (EcommerceDW)", "T-SQL", "Power BI"],
+      overview:
+        "A modular Python ETL pipeline that stages e-commerce sales into SQL Server EcommerceDW, loads a star schema idempotently, and supports verified repeat-customer analysis.",
+      cardSummary:
+        "A modular Python ETL pipeline that stages e-commerce sales into SQL Server EcommerceDW and loads a star schema idempotently. Re-runs keep 113,425 warehouse rows, with a verified 3.12% repeat customer rate.",
+      cardHighlights: [
+        "Modular ETL (extract → transform → validate → load_sql)",
+        "Staging tables: ecommerce_sales 113,425 × 29, payment_summary 99,440 × 3, 0 null keys, 0 duplicates",
+        "Idempotent MERGE / INSERT ... WHERE NOT EXISTS star schema loads (re-run keeps 113,425 rows)",
+        "Verified 3.12% repeat customer rate (2,997 of 96,096 unique customers)",
+      ],
+      highlights: [
+        "Modular ETL (extract → transform → validate → load_sql)",
+        "Staging-to-warehouse separation (staging.ecommerce_sales 113,425 rows × 29 cols, staging.payment_summary 99,440 rows × 3 cols, 0 null keys, 0 duplicates)",
+        "dw.dim_customers keyed on customer_unique_id",
+        "Idempotent MERGE / INSERT ... WHERE NOT EXISTS star schema loads (re-run keeps 113,425 rows)",
+        "Verified 3.12% repeat customer rate (2,997 of 96,096 unique customers)",
+      ],
     },
     {
-      id: "03",
-      title: "ENTERPRISE CLOUD IAM & FEDERATION",
-      category: "Cloud & Security",
-      description: "Identity federation architecture utilizing OAuth 2.0, OpenID Connect (OIDC), and SAML protocols with Azure cloud fundamentals for secure SSO and access control.",
-      image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=800&auto=format&fit=crop",
-      tags: ["Azure Cloud", "OAuth 2.0", "OIDC", "SAML", "SSO", "Access Mgmt"],
-      featured: true,
-      githubUrl: "https://github.com/sukrit-i",
-      liveUrl: "https://github.com/sukrit-i"
+      slug: "indiecare-platform",
+      title: "IndieCare Platform (Avexora AI)",
+      category: "Team product contribution",
+      repoUrl: "https://github.com/sukrit-i/indiecare-website",
+      contribution: "Team product contribution",
+      stack: ["Web Frontend", "Cloudflare Workers", "Cloudflare D1/KV"],
+      overview:
+        "Team product contribution on the IndieCare website: homepage, navigation, and core website pages on feature/v2-fullstack-platform, plus Cloudflare go-live coordination and end-to-end testing support.",
+      cardSummary:
+        "Team product contribution on the IndieCare website: homepage, navigation, and core website pages on feature/v2-fullstack-platform. Scope also included Cloudflare go-live coordination and end-to-end testing support.",
+      cardHighlights: [
+        "Homepage, navigation, and core website pages on feature/v2-fullstack-platform",
+        "Cloudflare go-live coordination",
+        "End-to-end testing support",
+      ],
+      highlights: [
+        "Homepage, navigation, and core website pages on feature/v2-fullstack-platform",
+        "Cloudflare go-live coordination",
+        "End-to-end testing support",
+      ],
     },
-    {
-      id: "04",
-      title: "AI VIRTUAL ASSISTANT & NLP ENGINE",
-      category: "AI/ML & NLP",
-      description: "AI-driven virtual assistant leveraging NLP intent classification, TF-IDF vectorization, entity extraction, and optimized response selection with 40% higher throughput.",
-      image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop",
-      tags: ["Python", "NLP", "TF-IDF", "Machine Learning", "REST API"],
-      featured: true,
-      githubUrl: "https://github.com/sukrit-i",
-      liveUrl: "https://github.com/sukrit-i"
-    }
-  ],
-  skills: [
-    { name: "React.js", category: "Frontend", iconName: "react" },
-    { name: "Node / Express", category: "Backend", iconName: "nodejs" },
-    { name: "Spring Boot", category: "Backend (Java)", iconName: "springboot" },
-    { name: "Python", category: "AI / Data", iconName: "python" },
-    { name: "Azure Cloud", category: "Cloud & IAM", iconName: "cloud" },
-    { name: "MongoDB & SQL", category: "Databases", iconName: "database" },
-    { name: "OAuth 2.0 / SAML", category: "Security & IAM", iconName: "shield" },
-    { name: "GenAI & LLMs", category: "AI/ML", iconName: "brain" },
-    { name: "Docker & Git", category: "DevOps & Tools", iconName: "docker" }
-  ],
-  process: [
-    {
-      step: "01",
-      title: "DISCOVER",
-      description: "Analyzing system requirements, security threat surfaces, user personas, and target cloud architectures."
-    },
-    {
-      step: "02",
-      title: "ARCHITECT",
-      description: "Designing database schemas, API contracts, OAuth 2.0 authentication flows, and scalable service boundaries."
-    },
-    {
-      step: "03",
-      title: "DEVELOP",
-      description: "Writing clean, maintainable code with React, Spring Boot, Node.js, and Python following modern clean architecture."
-    },
-    {
-      step: "04",
-      title: "SECURE & TEST",
-      description: "Enforcing JWT/OIDC authentication, strict validation, OTP workflows, and comprehensive unit & integration testing."
-    },
-    {
-      step: "05",
-      title: "DEPLOY",
-      description: "Containerizing with Docker, configuring Azure cloud workloads, optimizing API throughput, and continuous monitoring."
-    }
   ],
   experience: [
     {
-      id: "exp-1",
-      role: "Cloud Intern - Identity Collaboration",
-      company: "Identity Collaboration",
+      id: "avexora-ai",
+      organization: "Avexora AI Pvt. Ltd.",
+      role: "Software & Product Engineering Contributor",
+      kind: "production",
+      summary:
+        "IndieCare web implementation and Cloudflare go-live, with additional work across AI workflow research, HRM testing, and technical hiring coordination.",
+      points: [
+        "IndieCare web implementation and Cloudflare go-live",
+        "AI workflow/automation research including Gotenberg API, transcription/MOM, and Excel automation",
+        "HRM role/workflow testing and technical hiring coordination",
+      ],
+    },
+    {
+      id: "cloud-identity-internship",
+      organization: "Cloud / Identity Collaboration Internship",
+      role: "Cloud / Identity Collaboration Intern",
       period: "Jan 2026 – Jun 2026",
-      location: "India",
-      points: [
-        "Working on identity protocols and collaboration platform integrations with hands-on exposure to OAuth 2.0, OpenID Connect (OIDC), and SAML-based authentication and authorization flows.",
-        "Gaining foundational expertise in Azure cloud services, applying Azure fundamentals across project implementations.",
-        "Contributing to real-world enterprise projects involving secure identity federation, SSO configurations, and enterprise access management."
+      kind: "internship",
+      summary:
+        "Enterprise project assistance on pharmaceutical identity data, kept separate from hands-on Azure identity labs and protocol research.",
+      tracks: [
+        {
+          title: "Enterprise Project Assistance",
+          kind: "enterprise",
+          points: ["Pharmaceutical on-prem/Azure duplicate-user resolution"],
+        },
+        {
+          title: "Hands-On Labs & Research",
+          kind: "labs",
+          points: [
+            "Azure IAM",
+            "Microsoft Entra ID IdP",
+            "OAuth 2.0, OIDC, and SAML labs",
+            "App registration",
+            "SCIM research",
+          ],
+        },
       ],
-      skills: ["Azure Cloud", "OAuth 2.0", "OpenID Connect", "SAML", "SSO", "Access Management"]
     },
     {
-      id: "exp-2",
-      role: "Intern - AI & Chatbot Development",
-      company: "ProV International",
+      id: "prov-international",
+      organization: "ProV International",
+      role: "AI / NLP Intern",
       period: "Jun 2024 – Jul 2024",
-      location: "India",
+      kind: "internship",
+      summary:
+        "Python AI chatbot/virtual assistant prototype using NLP text processing, TF-IDF, entity extraction, REST API integration, and fallback handling.",
       points: [
-        "Developed AI-powered chatbots and virtual assistants using NLP techniques (intent classification, TF-IDF vectorization, entity extraction) to automate user support workflows.",
-        "Optimized conversational flow and response selection using ML/statistical methods, increasing response accuracy by 25% and reducing fallback errors by 30%.",
-        "Deployed the solution end-to-end with scalable REST API–based integration, improving system efficiency and throughput by 40% through backend optimization."
+        "Python AI chatbot/virtual assistant prototype",
+        "NLP text processing, TF-IDF, and entity extraction",
+        "REST API integration and fallback handling",
       ],
-      skills: ["Python", "NLP", "Machine Learning", "TF-IDF", "REST APIs", "Backend Optimization"]
-    }
+    },
   ],
-  education: [
+  skills: [
     {
-      institution: "Lovely Professional University",
-      degree: "Bachelor’s in Computer Science and Engineering",
-      period: "Since Aug 2022",
-      location: "Punjab, India"
+      id: "backend-systems",
+      title: "Backend & Systems",
+      items: [
+        "Node.js",
+        "Express",
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "REST APIs",
+        "PostgreSQL",
+        "BullMQ",
+        "Redis",
+        "Docker Compose",
+        "Git",
+      ],
     },
     {
-      institution: "D.A.V. Public School",
-      degree: "Class XII (Science Stream)",
-      period: "Apr 2021 – Mar 2022",
-      location: "Chennai, Tamil Nadu"
-    }
-  ],
-  certifications: [
-    {
-      name: "Privacy and Security in Online Social Media",
-      issuer: "NPTEL – Swayam",
-      period: "Jan 2025 – May 2025"
-    }
-  ],
-  community: [
-    {
-      role: "Core Team Member",
-      organization: "Google Developer Student Club (GDSC)",
-      period: "Since Jan 2023"
+      id: "data-engineering",
+      title: "Data Engineering & Analytics",
+      items: [
+        "SQL Server (T-SQL)",
+        "Star Schema Modeling",
+        "Pandas",
+        "ETL Pipelines",
+        "Data Validation",
+        "Power BI",
+        "MySQL",
+        "Excel",
+      ],
     },
     {
-      role: "Core Team Member",
-      organization: "AI Jalandhar Community",
-      period: "Since Apr 2024"
-    }
-  ],
-  testimonials: [
-    {
-      id: "t1",
-      author: "ENGINEERING LEAD",
-      role: "Cloud Identity Mentor",
-      company: "Identity Collaboration",
-      quote: "Sukriti demonstrates a sharp grasp of modern identity federation, OAuth 2.0, and cloud fundamentals. Her disciplined engineering mindset and attention to security are exceptional.",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop",
-      rating: 5
+      id: "frontend-web",
+      title: "Frontend & Web",
+      items: ["React", "Vite", "Tailwind CSS", "HTML/CSS"],
     },
     {
-      id: "t2",
-      author: "AI SOLUTIONS MENTOR",
-      role: "Technical Lead",
-      company: "ProV International",
-      quote: "Sukriti's work on conversational NLP chatbots improved response accuracy by 25% and boosted throughput by 40%. A proactive problem solver with strong full-stack and ML capabilities.",
-      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400&auto=format&fit=crop",
-      rating: 5
+      id: "cloud-identity-ai",
+      title: "Cloud, Identity & Applied AI",
+      items: [
+        "Microsoft Azure",
+        "Entra ID",
+        "OAuth 2.0 / OIDC",
+        "SAML",
+        "SCIM",
+        "Cloudflare Workers",
+        "NLP / TF-IDF",
+        "LLM API Integration",
+        "RAG Concepts",
+      ],
     },
-    {
-      id: "t3",
-      author: "GDSC COMMUNITY LEAD",
-      role: "Chapter Lead",
-      company: "Google Developer Student Club",
-      quote: "A passionate contributor to the developer ecosystem, Sukriti consistently shares knowledge, mentors peers in AI and web tech, and drives impactful student workshops.",
-      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
-      rating: 5
-    }
   ],
-  contactInfo: {
-    email: "sukritisonampattnaik@gmail.com",
-    phone: "+91 7305867387",
-    website: "github.com/sukrit-i",
-    handle: "linkedin.com/in/sukriti-sonam-pattnaik",
-    location: "Punjab / Chennai, India"
-  },
-  socialLinks: [
-    { platform: "GitHub", url: "https://github.com/sukrit-i" },
-    { platform: "LinkedIn", url: "https://linkedin.com/in/sukriti-sonam-pattnaik" },
-    { platform: "Email", url: "mailto:sukritisonampattnaik@gmail.com" },
-    { platform: "Resume", url: "/resume.pdf" }
-  ]
 };
+
+export function getCaseStudy(slug: string): CaseStudy | undefined {
+  return portfolio.caseStudies.find((study) => study.slug === slug);
+}
+
+export const VISIBLE_STACK_LIMIT = 6;
