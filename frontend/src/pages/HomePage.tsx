@@ -1,15 +1,19 @@
-import { CaseStudies } from "../components/home/CaseStudies";
-import { Experience } from "../components/home/Experience";
-import { Hero } from "../components/home/Hero";
-import { Skills } from "../components/home/Skills";
+import { About } from "../components/About";
+import { Contact } from "../components/Contact";
+import { Experience } from "../components/Experience";
+import { FeaturedProjects } from "../components/FeaturedProjects";
+import { Hero } from "../components/Hero";
+import { Skills } from "../components/Skills";
 
 export function HomePage() {
   return (
     <>
       <Hero />
-      <CaseStudies />
+      <FeaturedProjects />
       <Experience />
       <Skills />
+      <About />
+      <Contact />
     </>
   );
 }

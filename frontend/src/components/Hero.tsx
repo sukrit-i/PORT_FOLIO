@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { portfolio } from "../../data/portfolio";
+import { Link } from "react-router-dom";
+import { portfolio } from "../data/portfolio";
+import { handleHomeHashClick } from "../hooks/useHashScroll";
 
 export function Hero() {
   const { profile } = portfolio;
@@ -14,7 +16,7 @@ export function Hero() {
           transition={{ duration: 0.35 }}
           className="font-mono text-[11px] tracking-[0.2em] text-[var(--faint)] uppercase"
         >
-          Portfolio
+          {profile.roleTag}
         </motion.p>
         <motion.h1
           initial={{ opacity: 0, y: 10 }}
@@ -38,7 +40,7 @@ export function Hero() {
           transition={{ duration: 0.4, delay: 0.15 }}
           className="mt-8 max-w-2xl text-[15px] leading-7 text-[var(--muted)]"
         >
-          {profile.summary}
+          {profile.intro}
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -46,11 +48,18 @@ export function Hero() {
           transition={{ duration: 0.4, delay: 0.2 }}
           className="mt-10 flex flex-wrap gap-3"
         >
+          <Link
+            to="/#projects"
+            onClick={() => handleHomeHashClick("/#projects")}
+            className="inline-flex items-center gap-2 rounded-md border border-[var(--fg)] bg-[var(--fg)] px-4 py-2 text-sm font-medium text-[var(--bg)] transition-opacity hover:opacity-85"
+          >
+            View Case Studies
+          </Link>
           <a
             href={profile.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-md border border-[var(--fg)] bg-[var(--fg)] px-4 py-2 text-sm font-medium text-[var(--bg)] transition-opacity hover:opacity-85"
+            className="inline-flex items-center gap-2 rounded-md border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--hover)]"
           >
             GitHub
             <ArrowUpRight size={15} />
@@ -65,10 +74,6 @@ export function Hero() {
             <ArrowUpRight size={15} />
           </a>
         </motion.div>
-        <p className="mt-10 font-mono text-[11px] tracking-[0.14em] text-[var(--faint)] uppercase">
-          {profile.education.degree} · {profile.education.institution} ·{" "}
-          {profile.education.period}
-        </p>
       </div>
     </section>
   );

@@ -15,8 +15,8 @@ Static developer portfolio for Sukriti Sonam Pattnaik. The site is a React + Vit
 
 All copy lives in [`frontend/src/data/portfolio.ts`](frontend/src/data/portfolio.ts):
 
-- Profile, GitHub, and LinkedIn (`LINKEDIN_PROFILE_URL`)
-- Featured case studies with slugs `webhook-delivery-engine`, `ecommerce-data-pipeline`, and `indiecare-platform`
+- Profile, GitHub, LinkedIn (`LINKEDIN_PROFILE_URL`), and email (`CONTACT_EMAIL`)
+- Featured case studies with slugs `webhook-delivery-engine`, `ecommerce-data-pipeline`, and `indiecare-platform`, routed at `/projects/:slug`
 - Experience, including the separated Cloud / Identity internship tracks
 - Four skill groups with no progress bars
 

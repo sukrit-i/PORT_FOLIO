@@ -15,11 +15,11 @@ export function CaseStudyPage() {
   return (
     <article className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
       <Link
-        to="/#work"
+        to="/#projects"
         className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[var(--muted)] uppercase transition-colors hover:text-[var(--fg)]"
       >
         <ArrowLeft size={14} />
-        Back to work
+        Back to projects
       </Link>
 
       <motion.div

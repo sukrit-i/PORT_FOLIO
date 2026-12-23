@@ -1,18 +1,16 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { scrollToHash } from "../../hooks/useHashScroll";
+import { Navbar } from "../Navbar";
 import { Footer } from "./Footer";
-import { Header } from "./Header";
 
 export function Layout() {
   const location = useLocation();
 
   useEffect(() => {
     if (location.hash) {
-      const target = document.querySelector(location.hash);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
+      scrollToHash(location.hash);
+      return;
     }
 
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -20,7 +18,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
-      <Header />
+      <Navbar />
       <main className="flex-1">
         <Outlet />
       </main>
