@@ -30,7 +30,7 @@ The app starts at `http://localhost:5173`. Root scripts delegate to `frontend/`.
 npm run build
 ```
 
-Vite writes a static SPA to `frontend/dist/`. `frontend/public/` is copied into that directory, including `favicon.svg` and `_redirects`.
+Vite writes a static SPA to `frontend/dist/`. `frontend/public/` is copied into that directory, including `favicon.svg`.
 
 Check types before or with the build:
 
@@ -43,18 +43,13 @@ npx tsc --noEmit
 
 ## Deployment
 
-Publish `frontend/dist` as a static site.
+Deploy with Cloudflare Workers Static Assets from `frontend/`.
 
 - Build command: `npm run build`
-- Output directory: `frontend/dist`
+- Wrangler config: `frontend/wrangler.jsonc`
+- Assets directory: `frontend/dist`
 
-`frontend/public/_redirects` contains:
-
-```
-/* /index.html 200
-```
-
-Cloudflare Pages and Netlify copy that rule into the published site, so direct visits to client routes such as `/projects/webhook-delivery-engine` serve `index.html` and React Router takes over. On Cloudflare Pages, set the project to a static Pages deployment. The same file is the Netlify SPA fallback.
+`wrangler.jsonc` sets `assets.not_found_handling` to `single-page-application`, so direct visits to client routes such as `/projects/webhook-delivery-engine` serve `index.html` and React Router takes over. Do not add a `_redirects` file for this Workers Static Assets deployment.
 
 The site defaults to dark mode. The Light/Dark toggle stores the preference in `localStorage` under the key `theme`.
 
